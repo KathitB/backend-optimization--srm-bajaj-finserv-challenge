@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+  <head>
+    <title>BFHL Frontend</title>
+  </head>
+  <body>
+    <h2>Enter Node Data</h2>
+
+    <textarea id="input" rows="10" cols="50">
+["A->B","A->C","B->D"]
+    </textarea>
+
+    <br /><br />
+
+    <button onclick="submitData()">Submit</button>
+
+    <h3>Output:</h3>
+    <pre id="result"></pre>
+
+    <script>
+      async function submitData() {
+        let raw = document.getElementById("input").value;
+
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          alert("Invalid JSON");
+          return;
+        }
+
+        try {
+          const res = await fetch("http://localhost:3000/bfhl", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ data: parsed }),
+          });
+
+          const data = await res.json();
+
+          document.getElementById("result").textContent = JSON.stringify(
+            data,
+            null,
+            2,
+          );
+        } catch (err) {
+          document.getElementById("result").textContent = "Error calling API";
+        }
+      }
+    </script>
+  </body>
+</html>
